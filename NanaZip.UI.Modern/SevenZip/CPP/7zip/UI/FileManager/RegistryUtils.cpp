@@ -30,6 +30,9 @@ static LPCTSTR const kFullRow = TEXT("FullRow");
 static LPCTSTR const kShowGrid = TEXT("ShowGrid");
 static LPCTSTR const kSingleClick = TEXT("SingleClick");
 static LPCTSTR const kAlternativeSelection = TEXT("AlternativeSelection");
+// **************** NanaZip Modification Start ****************
+static LPCTSTR const FastDragDropSetting = TEXT("FastDragDrop");
+// **************** NanaZip Modification End ****************
 // static LPCTSTR const kUnderline = TEXT("Underline");
 
 static LPCTSTR const kShowSystemMenu = TEXT("ShowSystemMenu");
@@ -128,6 +131,9 @@ void CFmSettings::Save() const
   SaveOption(kShowGrid, ShowGrid);
   SaveOption(kSingleClick, SingleClick);
   SaveOption(kAlternativeSelection, AlternativeSelection);
+  // **************** NanaZip Modification Start ****************
+  SaveOption(FastDragDropSetting, this->FastDragDrop);
+  // **************** NanaZip Modification End ****************
   // SaveOption(kUnderline, Underline);
 
   SaveOption(kShowSystemMenu, ShowSystemMenu);
@@ -141,6 +147,9 @@ void CFmSettings::Load()
   ShowGrid = false;
   SingleClick = false;
   AlternativeSelection = false;
+  // **************** NanaZip Modification Start ****************
+  this->FastDragDrop = false;
+  // **************** NanaZip Modification End ****************
   // Underline = false;
 
   ShowSystemMenu = false;
@@ -154,6 +163,9 @@ void CFmSettings::Load()
     ReadOption(key, kShowGrid, ShowGrid);
     ReadOption(key, kSingleClick, SingleClick);
     ReadOption(key, kAlternativeSelection, AlternativeSelection);
+    // **************** NanaZip Modification Start ****************
+    ReadOption(key, FastDragDropSetting, this->FastDragDrop);
+    // **************** NanaZip Modification End ****************
     // ReadOption(key, kUnderline, Underline);
 
     ReadOption(key, kShowSystemMenu, ShowSystemMenu );
@@ -166,6 +178,10 @@ void CFmSettings::Load()
 
 void SaveLockMemoryEnable(bool enable) { Save7ZipOption(kLargePages, enable); }
 bool ReadLockMemoryEnable() { return Read7ZipOption(kLargePages, false); }
+
+// **************** NanaZip Modification Start ****************
+bool WantFastDragDrop() { return Read7ZipOption(FastDragDropSetting, false); }
+// **************** NanaZip Modification End ****************
 
 static CSysString GetFlatViewName(UInt32 panelIndex)
 {

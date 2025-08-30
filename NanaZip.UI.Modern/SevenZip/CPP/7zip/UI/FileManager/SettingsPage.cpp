@@ -120,10 +120,13 @@ bool CSettingsPage::OnInit()
   CheckButton(IDX_SETTINGS_SHOW_GRID, st.ShowGrid);
   CheckButton(IDX_SETTINGS_SINGLE_CLICK, st.SingleClick);
   CheckButton(IDX_SETTINGS_ALTERNATIVE_SELECTION, st.AlternativeSelection);
+  // **************** NanaZip Modification Start ****************
+  CheckButton(IDX_SETTINGS_FAST_DRAG_DROP, st.FastDragDrop);
+  // **************** NanaZip Modification End ****************
   // CheckButton(IDX_SETTINGS_UNDERLINE, st.Underline);
 
   CheckButton(IDX_SETTINGS_SHOW_SYSTEM_MENU, st.ShowSystemMenu);
-  
+
   if (IsLargePageSupported())
     CheckButton(IDX_SETTINGS_LARGE_PAGES, ReadLockMemoryEnable());
   else
@@ -177,7 +180,7 @@ bool CSettingsPage::OnInit()
     }
   }
   */
-  
+
   // EnableSubItems();
 
   return CPropertyPage::OnInit();
@@ -209,8 +212,11 @@ LONG CSettingsPage::OnApply()
     st.ShowGrid = IsButtonCheckedBool(IDX_SETTINGS_SHOW_GRID);
     st.SingleClick = IsButtonCheckedBool(IDX_SETTINGS_SINGLE_CLICK);
     st.AlternativeSelection = IsButtonCheckedBool(IDX_SETTINGS_ALTERNATIVE_SELECTION);
+    // **************** NanaZip Modification Start ****************
+    st.FastDragDrop = IsButtonCheckedBool(IDX_SETTINGS_FAST_DRAG_DROP);
+    // **************** NanaZip Modification End ****************
     // st.Underline = IsButtonCheckedBool(IDX_SETTINGS_UNDERLINE);
-    
+
     st.ShowSystemMenu = IsButtonCheckedBool(IDX_SETTINGS_SHOW_SYSTEM_MENU);
 
     st.Save();
@@ -237,7 +243,7 @@ LONG CSettingsPage::OnApply()
     const UString str = _memLimitStrings[index];
 
     bool needSave = true;
-    
+
     NCompression::CMemUse mu;
 
     if (_ramSize_Defined)
@@ -251,28 +257,28 @@ LONG CSettingsPage::OnApply()
         if (s2.IsEmpty())
           GetItemText(IDT_COMPRESS_MEMORY, s2);
         UString s;
-        
+
         s += "The selected value is not safe for system performance.";
         s.Add_LF();
         s += "The memory consumption for compression operation will exceed RAM size.";
         s.Add_LF();
         s.Add_LF();
         AddSize_MB(s, usage64);
-        
+
         if (!s2.IsEmpty())
         {
           s += " : ";
           s += s2;
         }
-        
+
         s.Add_LF();
         AddSize_MB(s, _ramSize);
         s += " : RAM";
-        
+
         s.Add_LF();
         s.Add_LF();
         s += "Are you sure you want set that unsafe value for memory usage?";
-        
+
         int res = MessageBoxW(*this, s, L"7-Zip", MB_YESNOCANCEL | MB_ICONQUESTION);
         if (res != IDYES)
           needSave = false;
@@ -288,7 +294,7 @@ LONG CSettingsPage::OnApply()
       return PSNRET_INVALID_NOCHANGEPAGE;
   }
   */
-    
+
   return PSNRET_NOERROR;
 }
 
@@ -326,6 +332,9 @@ bool CSettingsPage::OnButtonClicked(int buttonID, HWND buttonHWND)
     case IDX_SETTINGS_FULL_ROW:
     case IDX_SETTINGS_SHOW_GRID:
     case IDX_SETTINGS_ALTERNATIVE_SELECTION:
+    // **************** NanaZip Modification Start ****************
+    case IDX_SETTINGS_FAST_DRAG_DROP:
+    // **************** NanaZip Modification End ****************
       _wasChanged = true;
       break;
 
