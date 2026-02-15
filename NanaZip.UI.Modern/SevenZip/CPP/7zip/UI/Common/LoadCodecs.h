@@ -17,14 +17,14 @@ EXTERNAL_CODECS
   plugins from DLL files (shared libraries).
 
   There are two types of executables in 7-Zip:
-  
+
   1) Executable that uses external plugins must be compiled
      with EXTERNAL_CODECS defined:
        - 7z.exe, 7zG.exe, 7zFM.exe
-    
+
      Note: EXTERNAL_CODECS is used also in CPP/7zip/Common/CreateCoder.h
            that code is used in plugin module (7z.dll).
-  
+
   2) Standalone modules are compiled without EXTERNAL_CODECS:
     - SFX modules: 7z.sfx, 7zCon.sfx
     - standalone versions of console 7-Zip: 7za.exe, 7zr.exe
@@ -32,7 +32,7 @@ EXTERNAL_CODECS
   if EXTERNAL_CODECS is defined, CCodecs class implements interfaces:
     - ICompressCodecsInfo : for Codecs
     - IHashers            : for Hashers
-  
+
   The client application can send CCodecs object to each plugin module.
   And plugin module can use ICompressCodecsInfo or IHashers interface to access
   another plugins.
@@ -86,7 +86,7 @@ struct CArcExtInfo
 {
   UString Ext;
   UString AddExt;
-  
+
   CArcExtInfo() {}
   CArcExtInfo(const UString &ext): Ext(ext) {}
   CArcExtInfo(const UString &ext, const UString &addExt): Ext(ext), AddExt(addExt) {}
@@ -97,13 +97,13 @@ struct CArcInfoEx
 {
   UInt32 Flags;
   UInt32 TimeFlags;
-  
+
   Func_CreateInArchive CreateInArchive;
   Func_IsArc IsArcFunc;
 
   UString Name;
   CObjectVector<CArcExtInfo> Exts;
-  
+
   #ifndef _SFX
     Func_CreateOutArchive CreateOutArchive;
     bool UpdateEnabled;
@@ -115,7 +115,7 @@ struct CArcInfoEx
       UStringVector AssociateExts;
     #endif
   #endif
-  
+
   #ifdef EXTERNAL_CODECS
     int LibIndex;
     UInt32 FormatIndex;
@@ -163,6 +163,11 @@ struct CArcInfoEx
   bool Flags_ATime_Default() const { return (Flags & NArcInfoFlags::kATime_Default) != 0; }
   bool Flags_MTime_Default() const { return (Flags & NArcInfoFlags::kMTime_Default) != 0; }
 
+  // **************** NanaZip Modification Start ****************
+  bool Flags_CompositeArc() const { return (Flags & NArcInfoFlags::kCompositeArc) != 0; }
+  bool Flags_LongExtension() const { return (Flags & NArcInfoFlags::kLongExtension) != 0; }
+  // **************** NanaZip Modification End ****************
+
   UInt32 Get_TimePrecFlags() const
   {
     return (TimeFlags >> NArcInfoTimeFlags::kTime_Prec_Mask_bit_index) &
@@ -183,7 +188,10 @@ struct CArcInfoEx
     return Exts[0].Ext;
   }
   int FindExtension(const UString &ext) const;
-  
+  // **************** NanaZip Modification Start ****************
+  int MatchExtension(const UString &FileName) const;
+  // **************** NanaZip Modification End ****************
+
   bool Is_7z()    const { return Name.IsEqualTo_Ascii_NoCase("7z"); }
   bool Is_Split() const { return Name.IsEqualTo_Ascii_NoCase("Split"); }
   bool Is_Xz()    const { return Name.IsEqualTo_Ascii_NoCase("xz"); }
@@ -254,7 +262,7 @@ struct CCodecLib
 {
   NWindows::NDLL::CLibrary Lib;
   FString Path;
-  
+
   Func_CreateObject CreateObject;
   Func_GetMethodProperty GetMethodProperty;
   Func_CreateDecoder CreateDecoder;
@@ -262,11 +270,11 @@ struct CCodecLib
   Func_SetCodecs SetCodecs;
 
   CMyComPtr<IHashers> ComHashers;
-  
+
   #ifdef NEW_FOLDER_INTERFACE
   void LoadIcons() { CCodecIcons::LoadIcons((HMODULE)Lib); }
   #endif
-  
+
   CCodecLib():
       CreateObject(NULL),
       GetMethodProperty(NULL),
@@ -313,11 +321,11 @@ class CCodecs:
   CLASS_NO_COPY(CCodecs);
 public:
   #ifdef EXTERNAL_CODECS
-  
+
   CObjectVector<CCodecLib> Libs;
   FString MainDll_ErrorPath;
   CObjectVector<CCodecError> Errors;
-  
+
   void AddLastError(const FString &path);
   void CloseLibs();
 
@@ -331,7 +339,7 @@ public:
        To break that reference loop, we must close all CCodecs::Libs in CCodecsReleaser desttructor. */
 
     CCodecs *_codecs;
-      
+
     public:
     CReleaser(): _codecs(NULL) {}
     void Set(CCodecs *codecs) { _codecs = codecs; }
@@ -349,7 +357,7 @@ public:
   {
     return Libs[(unsigned)ai.LibIndex].CreateObject(&ai.ClassID, outHandler ? &IID_IOutArchive : &IID_IInArchive, (void **)archive);
   }
-  
+
   #endif
 
   #ifdef NEW_FOLDER_INTERFACE
@@ -357,7 +365,7 @@ public:
   #endif
 
   CObjectVector<CArcInfoEx> Formats;
-  
+
   #ifdef EXTERNAL_CODECS
   CRecordVector<CDllCodecInfo> Codecs;
   CRecordVector<CDllHasherInfo> Hashers;
@@ -378,7 +386,7 @@ public:
   {
     // OutputDebugStringA("~CCodecs");
   }
- 
+
   const wchar_t *GetFormatNamePtr(int formatIndex) const
   {
     return formatIndex < 0 ? L"#" : (const wchar_t *)Formats[(unsigned)formatIndex].Name;
@@ -396,7 +404,7 @@ public:
   #ifdef EXTERNAL_CODECS
 
   MY_UNKNOWN_IMP2(ICompressCodecsInfo, IHashers)
-    
+
   STDMETHOD(GetNumMethods)(UInt32 *numMethods);
   STDMETHOD(GetProperty)(UInt32 index, PROPID propID, PROPVARIANT *value);
   STDMETHOD(CreateDecoder)(UInt32 index, const GUID *iid, void **coder);
@@ -412,7 +420,7 @@ public:
 
   #endif // EXTERNAL_CODECS
 
-  
+
   #ifdef EXTERNAL_CODECS
 
   int GetCodec_LibIndex(UInt32 index) const;
@@ -448,7 +456,7 @@ public:
     return CreateArchiveHandler(ai, false, (void **)&archive);
     #endif
   }
-  
+
   #ifndef _SFX
 
   HRESULT CreateOutArchive(unsigned formatIndex, CMyComPtr<IOutArchive> &archive) const
@@ -463,12 +471,12 @@ public:
       return S_OK;
       COM_TRY_END
     }
-    
+
     #ifdef EXTERNAL_CODECS
     return CreateArchiveHandler(ai, true, (void **)&archive);
     #endif
   }
-  
+
   int FindOutFormatFromName(const UString &name) const
   {
     FOR_VECTOR (i, Formats)

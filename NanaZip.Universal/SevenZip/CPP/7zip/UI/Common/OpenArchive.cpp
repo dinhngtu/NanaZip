@@ -1745,6 +1745,21 @@ HRESULT CArc::OpenStream2(const COpenOptions &op)
           isPrearcExt = true;
         #endif
 
+        // **************** NanaZip Modification Start ****************
+        if (ai.Flags_LongExtension())
+        {
+            if (ai.MatchExtension(fileName) >= 0)
+            {
+                orderIndices.Insert(numFinded++, (int)i);
+                isMainFormatArr[i] = true;
+            }
+            else
+            {
+                orderIndices.Add((int)i);
+            }
+            continue;
+        }
+        // **************** NanaZip Modification End ****************
         if (ai.FindExtension(extension) >= 0
             #ifndef Z7_SFX
             || (isZip && ai.Is_Zip())
