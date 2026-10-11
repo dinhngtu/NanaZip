@@ -167,7 +167,7 @@ namespace
 
     static UString GetNanaZipPath()
     {
-        return fs2us(NWindows::NDLL::GetModuleDirPrefix()) + L"NanaZip.Modern.FileManager.exe";
+        return fs2us(NWindows::NDLL::GetModuleDirPrefix()) + L"NanaZip.Universal.FileManager.exe";
     }
 }
 
