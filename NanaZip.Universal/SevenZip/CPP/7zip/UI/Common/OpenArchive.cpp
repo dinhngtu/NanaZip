@@ -1733,6 +1733,15 @@ HRESULT CArc::OpenStream2(const COpenOptions &op)
       FOR_VECTOR (i, op.codecs->Formats)
       {
         const CArcInfoEx &ai = op.codecs->Formats[i];
+        // **************** NanaZip Modification Start ****************
+        if (ai.Flags_CompositeArc() &&
+            0 > formatIndex &&
+            !op.openType.CanReturnParser &&
+            !op.openType.Recursive)
+        {
+            continue;
+        }
+        // **************** NanaZip Modification End ****************
 
         if (IgnoreSplit || !op.openType.CanReturnArc)
           if (ai.Is_Split())
