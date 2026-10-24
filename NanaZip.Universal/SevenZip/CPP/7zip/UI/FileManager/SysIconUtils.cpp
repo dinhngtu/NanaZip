@@ -24,6 +24,8 @@ CExtToIconMap g_Ext_to_Icon_Map;
 
 int Shell_GetFileInfo_SysIconIndex_for_CSIDL(int csidl)
 {
+  // **************** NanaZip Modification Start ****************
+#if 0 // ******** Annotated 7-Zip Mainline Source Code snippet Start ********
   LPITEMIDLIST pidl = NULL;
   if (SHGetSpecialFolderLocation(NULL, csidl, &pidl) == S_OK)
   if (pidl)
@@ -49,6 +51,17 @@ int Shell_GetFileInfo_SysIconIndex_for_CSIDL(int csidl)
       return shFileInfo.iIcon;
   }
   return -1;
+#endif // ******** Annotated 7-Zip Mainline Source Code snippet End ********
+  SHFILEINFOW shellInfo = {0};
+  UNREFERENCED_PARAMETER(csidl);
+  ::SHGetFileInfoW(
+    L"C:\\Windows\\",
+    FILE_ATTRIBUTE_NORMAL | FILE_ATTRIBUTE_DIRECTORY,
+    &shellInfo,
+    sizeof(shellInfo),
+    SHGFI_USEFILEATTRIBUTES | SHGFI_SYSICONINDEX);
+  return shellInfo.iIcon;
+  // **************** NanaZip Modification End ****************
 }
 
 #ifndef _UNICODE
