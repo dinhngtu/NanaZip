@@ -38,6 +38,9 @@ static const UInt32 kLangIDs[] =
   IDX_SETTINGS_SHOW_GRID,
   IDX_SETTINGS_SINGLE_CLICK,
   IDX_SETTINGS_ALTERNATIVE_SELECTION,
+  // **************** NanaZip Modification Start ****************
+  IDX_SETTINGS_FAST_DRAG_DROP,
+  // **************** NanaZip Modification End ****************
   IDX_SETTINGS_LARGE_PAGES,
   IDT_MEM_USAGE_EXTRACT
   // , IDT_COMPRESS_MEMORY
@@ -138,6 +141,9 @@ bool CSettingsPage::OnInit()
   CheckButton(IDX_SETTINGS_SHOW_GRID, st.ShowGrid);
   CheckButton(IDX_SETTINGS_SINGLE_CLICK, st.SingleClick);
   CheckButton(IDX_SETTINGS_ALTERNATIVE_SELECTION, st.AlternativeSelection);
+  // **************** NanaZip Modification Start ****************
+  CheckButton(IDX_SETTINGS_FAST_DRAG_DROP, st.FastDragDrop);
+  // **************** NanaZip Modification End ****************
   // CheckButton(IDX_SETTINGS_UNDERLINE, st.Underline);
 
   CheckButton(IDX_SETTINGS_SHOW_SYSTEM_MENU, st.ShowSystemMenu);
@@ -282,6 +288,9 @@ LONG CSettingsPage::OnApply()
     st.ShowGrid = IsButtonCheckedBool(IDX_SETTINGS_SHOW_GRID);
     st.SingleClick = IsButtonCheckedBool(IDX_SETTINGS_SINGLE_CLICK);
     st.AlternativeSelection = IsButtonCheckedBool(IDX_SETTINGS_ALTERNATIVE_SELECTION);
+    // **************** NanaZip Modification Start ****************
+    st.FastDragDrop = IsButtonCheckedBool(IDX_SETTINGS_FAST_DRAG_DROP);
+    // **************** NanaZip Modification End ****************
     // st.Underline = IsButtonCheckedBool(IDX_SETTINGS_UNDERLINE);
 
     st.ShowSystemMenu = IsButtonCheckedBool(IDX_SETTINGS_SHOW_SYSTEM_MENU);
@@ -437,6 +446,9 @@ bool CSettingsPage::OnButtonClicked(unsigned buttonID, HWND buttonHWND)
     case IDX_SETTINGS_FULL_ROW:
     case IDX_SETTINGS_SHOW_GRID:
     case IDX_SETTINGS_ALTERNATIVE_SELECTION:
+    // **************** NanaZip Modification Start ****************
+    case IDX_SETTINGS_FAST_DRAG_DROP:
+    // **************** NanaZip Modification End ****************
       _wasChanged = true;
       break;
 

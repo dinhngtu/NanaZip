@@ -22,6 +22,10 @@
 #include "../Common/ArchiveName.h"
 #include "../Common/CompressCall.h"
 #include "../Common/ExtractingFilePath.h"
+// **************** NanaZip Modification Start ****************
+#include "../Explorer/CopyHook.h"
+#include "RegistryUtils.h"
+// **************** NanaZip Modification End ****************
 
 #include "MessagesDialog.h"
 
@@ -547,6 +551,10 @@ private:
 public:
   bool IsRightButton;
   bool IsTempFiles;
+  // **************** NanaZip Modification Start ****************
+  bool FastDragDrop = false;
+  NMemory::CGlobal m_hGlobal_HDROP_Fast;
+  // **************** NanaZip Modification End ****************
 
   bool UsePreGlobal;
   bool DoNotProcessInTarget;
@@ -1119,7 +1127,12 @@ Z7_COMWF_B CDataObject::GetData(LPFORMATETC etc, LPSTGMEDIUM medium)
   else
   */
   if (etc->cfFormat == m_Etc.cfFormat) // CF_HDROP
-    global = UsePreGlobal ? m_hGlobal_HDROP_Pre : m_hGlobal_HDROP_Final;
+    // **************** NanaZip Modification Start ****************
+    // global = UsePreGlobal ? m_hGlobal_HDROP_Pre : m_hGlobal_HDROP_Final;
+    // Keep native NanaZip transfers on the normal pre/final path lists.
+    global = FastDragDrop && !m_Transfer_WasSet ? m_hGlobal_HDROP_Fast :
+        (UsePreGlobal ? m_hGlobal_HDROP_Pre : m_hGlobal_HDROP_Final);
+    // **************** NanaZip Modification End ****************
   else if (etc->cfFormat == m_Format_7zip_GetTransfer)
   {
     CDataObject_GetTransfer transfer;
@@ -1360,7 +1373,11 @@ Z7_COMWF_B CDropSource::QueryContinueDrag(BOOL escapePressed, DWORD keyState)
       }
       else
       {
-        DataObjectSpec->NeedCall_Copy = true;
+        // **************** NanaZip Modification Start ****************
+        // DataObjectSpec->NeedCall_Copy = true;
+        DataObjectSpec->NeedCall_Copy = !(DataObjectSpec->FastDragDrop &&
+            !DataObjectSpec->m_Transfer_WasSet);
+        // **************** NanaZip Modification End ****************
         /*
         if (Copy_HRESULT != S_OK || !Messages.IsEmpty())
         {
@@ -1533,6 +1550,9 @@ void CPanel::OnDrag(LPNMLISTVIEW /* nmListView */, bool isRightButton)
   CDataObject *dataObjectSpec = new CDataObject;
   CMyComPtr<IDataObject> dataObject = dataObjectSpec;
   dataObjectSpec->IsRightButton = isRightButton;
+  // **************** NanaZip Modification Start ****************
+  dataObjectSpec->FastDragDrop = !isFSFolder && WantFastDragDrop();
+  // **************** NanaZip Modification End ****************
 
   {
     /* we can change confirmation mode and another options.
@@ -1579,6 +1599,24 @@ void CPanel::OnDrag(LPNMLISTVIEW /* nmListView */, bool isRightButton)
         return;
     }
     NFile::NName::NormalizeDirPathPrefix(dirPrefix);
+    // **************** NanaZip Modification Start ****************
+    if (dataObjectSpec->FastDragDrop)
+    {
+      FString FakeDirPath = us2fs(dirPrefix);
+      FakeDirPath += FTEXT(COPY_HOOK_PREFIX) FTEXT(".");
+      FakeDirPath.Add_UInt64(reinterpret_cast<UInt64>(
+        g_App._window.operator HWND()));
+      if (!CreateDir(FakeDirPath))
+      {
+        MessageBox_Error(L"Can't create fake folder");
+        return;
+      }
+      UStringVector names;
+      names.Add(fs2us(FakeDirPath));
+      if (!CopyNamesToHGlobal(dataObjectSpec->m_hGlobal_HDROP_Fast, names))
+        return;
+    }
+    // **************** NanaZip Modification End ****************
     /*
     {
       FString path2 = dirPrefix;

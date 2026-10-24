@@ -25,6 +25,9 @@ struct CFmSettings
   bool ShowGrid;
   bool SingleClick;
   bool AlternativeSelection;
+  // **************** NanaZip Modification Start ****************
+  bool FastDragDrop;
+  // **************** NanaZip Modification End ****************
   // bool Underline;
 
   bool ShowSystemMenu;
@@ -36,6 +39,9 @@ struct CFmSettings
 // void SaveLockMemoryAdd(bool enable);
 // bool ReadLockMemoryAdd();
 
+// **************** NanaZip Modification Start ****************
+bool WantFastDragDrop();
+// **************** NanaZip Modification End ****************
 bool ReadLockMemoryEnable();
 void SaveLockMemoryEnable(bool enable);
 
